@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <link rel="icon" type="image/png" href="Bild.png">
+    <link rel="apple-touch-icon" href="Bild.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feuerwehr VG Lornheim - Ultimate Neon Experience</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --neon-pink: #ff00e5;
+            --neon-purple: #bc13fe;
+            --emergency-red: #ff3131; /* Feuerwehr-Rot */
+            --dark-bg: #050508;
+            --card-bg: rgba(20, 20, 25, 0.9);
+            --text-main: #e0e0e0;
+            --success: #00ff88;
+            --danger: #ff4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, .brand {
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        #neonRain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            background: radial-gradient(circle at center, #0a1015 0%, #050508 100%);
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* --- SIDEBAR NAVIGATION --- */
+        .sidebar-trigger {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 75px;
+            z-index: 2000;
+        }
+
+        .nav-indicator {
+            position: fixed;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1999;
+            color: var(--emergency-red);
+            font-size: 2rem;
+            animation: pulseArrow 2s infinite;
+            pointer-events: none;
+            text-shadow: 0 0 10px var(--emergency-red);
+            transition: opacity 0.3s ease;
+        }
+
+        @keyframes pulseArrow {
+            0%, 100% { transform: translateY(-50%) translateX(0); opacity: 0.5; }
+            50% { transform: translateY(-50%) translateX(10px); opacity: 1; }
+        }
+
+        .sidebar-trigger:hover ~ .nav-indicator,
+        nav:hover ~ .nav-indicator {
+            opacity: 0;
+        }
+
+        nav {
+            background: rgba(5, 5, 8, 0.98);
+            width: 280px;
+            height: 100vh;
+            position: fixed;
+            left: -280px;
+            top: 0;
+            z-index: 2001;
+            border-right: 2px solid var(--emergency-red);
+            box-shadow: 10px 0 30px rgba(255, 49, 49, 0.2);
+            transition: left 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+        }
+
+        .sidebar-trigger:hover + nav, nav:hover {
+            left: 0;
+        }
+
+        .brand {
+            font-size: 1rem;
+            color: var(--emergency-red);
+            text-shadow: 0 0 10px var(--emergency-red);
+            cursor: pointer;
+            margin-bottom: 2.5rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 49, 49, 0.3);
+            padding-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 1rem;
+            transition: 0.3s;
+            cursor: pointer;
+            padding: 0.8rem 1rem;
+            border-radius: 5px;
+            border-left: 0 solid var(--neon-blue);
+        }
+
+        .nav-links a:hover {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+            background: rgba(0, 242, 255, 0.05);
+            border-left-width: 4px;
+            padding-left: 1.2rem;
+        }
+
+        .view {
+            display: none;
+            padding: 4rem 5%;
+            min-height: 100vh;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero {
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            color: white;
+            text-shadow: 0 0 20px var(--emergency-red), 0 0 40px var(--emergency-red);
+            margin-bottom: 1rem;
+        }
+
+        .logo-display-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 2rem auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .main-logo-box {
+            width: 280px;
+            height: 280px;
+            border: 3px solid var(--emergency-red);
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(255, 49, 49, 0.3);
+            position: relative;
+            transition: 0.3s;
+        }
+
+        .main-logo-box img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .btn-neon {
+            padding: 1rem 2.5rem;
+            background: transparent;
+            color: var(--emergency-red);
+            border: 2px solid var(--emergency-red);
+            font-family: 'Orbitron';
+            text-decoration: none;
+            transition: 0.4s;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 49, 49, 0.2);
+            margin-top: 2rem;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-neon:hover {
+            background: var(--emergency-red);
+            color: white;
+            box-shadow: 0 0 40px var(--emergency-red);
+            transform: scale(1.05);
+        }
+
+        /* Faction & Partner Grid Styles */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .faction-link, .partner-card-wrapper {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border: 1px solid #333;
+            border-radius: 10px;
+            text-align: center;
+            transition: 0.3s;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card h3 {
+            margin-bottom: 0.5rem;
+            color: var(--neon-blue);
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .card:hover {
+            border-color: var(--emergency-red);
+            box-shadow: 0 0 20px rgba(255, 49, 49, 0.4);
+            transform: translateY(-8px);
+            background: rgba(30, 30, 40, 0.95);
+        }
+
+        .faction-link .card::after {
+            content: 'Beitreten ➔';
+            position: absolute;
+            bottom: -30px;
+            left: 0;
+            width: 100%;
+            background: var(--emergency-red);
+            color: white;
+            font-weight: bold;
+            font-family: 'Orbitron';
+            font-size: 0.7rem;
+            padding: 5px 0;
+            transition: 0.3s;
+        }
+
+        .faction-link:hover .card::after {
+            bottom: 0;
+        }
+
+        .partner-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: auto;
+        }
+
+        .btn-partner {
+            padding: 0.6rem 1rem;
+            font-size: 0.75rem;
+            font-family: 'Orbitron';
+            text-transform: uppercase;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-partner-discord {
+            background: var(--emergency-red);
+            color: white;
+            font-weight: bold;
+        }
+
+        .btn-partner-discord:hover {
+            box-shadow: 0 0 15px var(--emergency-red);
+            transform: translateY(-2px);
+        }
+
+        .btn-partner-web {
+            border: 1px solid #555;
+            color: #ccc;
+        }
+
+        .btn-partner-web:hover {
+            border-color: white;
+            color: white;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .partner-logo-box {
+            width: 100px;
+            height: 100px;
+            border: 2px solid var(--emergency-red);
+            border-radius: 12px;
+            background: rgba(0,0,0,0.4);
+            margin: 0 auto 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .partner-logo-box img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+            display: none;
+        }
+
+        .partner-logo-box::after {
+            content: attr(data-emoji);
+            font-size: 2.5rem;
+            position: absolute;
+        }
+
+        .partner-logo-box.has-img img {
+            display: block;
+        }
+
+        .partner-logo-box.has-img::after {
+            display: none;
+        }
+
+        /* Team Section */
+        .team-section {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .team-tier-title {
+            text-align: center;
+            color: var(--emergency-red);
+            margin-bottom: 2rem;
+            font-size: 1.5rem;
+            border-bottom: 1px solid rgba(255, 49, 49, 0.3);
+            display: inline-block;
+            padding-bottom: 5px;
+            width: 100%;
+        }
+
+        .team-grid {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .member-card {
+            background: var(--card-bg);
+            border: 1px solid #333;
+            padding: 2rem;
+            text-align: center;
+            border-radius: 15px;
+            position: relative;
+            transition: 0.4s;
+            width: 250px;
+        }
+
+        .member-card.gold::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, #ff3131, #ffae00); }
+        .member-card.standard::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: #555; }
+
+        .member-image {
+            width: 120px;
+            height: 120px;
+            background: #111;
+            border-radius: 15px;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid var(--emergency-red);
+            overflow: hidden;
+            position: relative;
+            background-image: linear-gradient(45deg, #1a1a1a 25%, transparent 25%), 
+                              linear-gradient(-45deg, #1a1a1a 25%, transparent 25%), 
+                              linear-gradient(45deg, transparent 75%, #1a1a1a 75%), 
+                              linear-gradient(-45deg, transparent 75%, #1a1a1a 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+
+        .member-image img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            z-index: 2;
+        }
+
+        .member-image::after { 
+            content: attr(data-emoji); 
+            font-size: 3rem; 
+            position: absolute; 
+            z-index: 1;
+            opacity: 0.5;
+        }
+
+        .member-image.has-img::after { 
+            display: none; 
+        }
+
+        footer {
+            padding: 3rem;
+            text-align: center;
+            border-top: 1px solid #222;
+            background: #000;
+            margin-top: 5rem;
+        }
+
+        .rule-link-card {
+            background: var(--card-bg);
+            border: 1px solid var(--emergency-red);
+            padding: 2.5rem;
+            margin: 0 auto 2rem;
+            max-width: 600px;
+            border-radius: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="neonRain"></canvas>
+
+    <div class="content-wrapper">
+        
+        <div class="sidebar-trigger"></div>
+        
+        <nav>
+            <div class="brand" onclick="showView('home')">Feuerwehr<br>VG Lornheim</div>
+            <div class="nav-links">
+                <a onclick="showView('home')">Home</a>
+                 <a onclick="showView('team')">Team</a>
+                 <a onclick="showView('factions')">Abteilungen</a>
+                <a onclick="showView('rules')">Regelwerk</a>
+                <a onclick="showView('partners')">Partnerschaften</a>
+                <a onclick="showView('social')">Social Media</a>
+                <a onclick="showView('support')">Support</a>
+                <a href="https://discord.gg/KexetggXwG" target="_blank">Discord</a>
+            </div>
+        </nav>
+
+        <div class="nav-indicator">➔</div>
+
+        <!-- HOME VIEW -->
+        <main id="home" class="view active">
+            <section class="hero">
+                <h1>Feuerwehr VG Lornheim</h1>
+                <p style="font-size: 1.4rem; color: #aaa;">Einer für alle, alle für einen.</p>
+                <div class="logo-display-container">
+                    <div class="main-logo-box" id="mainLogoBox">
+                        <img src="Bild.png" alt="Server Logo" onerror="this.style.display='none';">
+                    </div>
+                </div>
+                <a href="https://discord.gg/KexetggXwG" target="_blank" class="btn-neon">Jetzt Beitreten</a>
+            </section>
+        </main>
+
+        <!-- RULES VIEW -->
+        <div id="rules" class="view">
+            <div class="page-header" style="text-align: center; margin-bottom: 3rem;">
+                <h2>Regelwerke</h2>
+            </div>
+            <div class="rule-link-card">
+                <h3>Discord Regelwerk</h3>
+                <a href="https://discord.com/channels/1422261406631202959/1422261524868763659" target="_blank" class="btn-neon">Ansehen</a>
+            </div>
+            <div class="rule-link-card">
+                <h3>In-Game Regelwerk</h3>
+                <a href="https://discord.com/channels/1422261406631202959/1422261524868763659" target="_blank" class="btn-neon">Ansehen</a>
+            </div>
+        </div>
+
+        <!-- FACTIONS VIEW -->
+        <div id="factions" class="view">
+            <div class="page-header" style="text-align: center; margin-bottom: 3rem;">
+                <h2>Abteilungen</h2>
+                <p style="color: #aaa;">Wähle deine Berufung.</p>
+            </div>
+            
+            <div class="grid-container">
+                <a href="#" class="faction-link"><div class="card"><h3>🚒 Feuerwehr</h3><p>Brandbekämpfung und technische Hilfeleistung.</p></div></a>
+                <a href="#" class="faction-link"><div class="card"><h3>🏥 Rettungsdienst</h3><p>Schnelle medizinische Hilfe in der Not.</p></div></a>
+                <a href="#" class="faction-link"><div class="card"><h3>📰 Presse</h3><p>Berichterstattung direkt vom Einsatzort.</p></div></a>
+                <a href="#" class="faction-link"><div class="card"><h3>🚨 Staff</h3><p>Sorge für Recht und gutes RP.</p></div></a>
+            </div>
+        </div>
+
+        <!-- TEAM VIEW -->
+        <div id="team" class="view">
+            <div class="team-section">
+                <div class="team-tier">
+                    <h3 class="team-tier-title">Leitungs-Team
+                    <div class="team-grid">
+                        <div class="member-card gold">
+                            <div class="member-image" data-emoji="👨‍🚒">
+                                <img src="Yannis.png" alt="Yannis" onerror="this.style.display='none'; this.parentElement.classList.remove('has-img');">
+                            </div>
+                            <h3>Yannis</h3>
+                            <p style="color: #ffd700; font-size: 0.8rem;">Projektleiter</p>
+                        </div>
+                        <div class="member-card gold">
+                            <div class="member-image" data-emoji="🪛">
+                                <img src="Lloyd.png" alt="Lloyd" onerror="this.style.display='none'; this.parentElement.classList.remove('has-img');">
+                            </div>
+                            <h3>Lloyd</h3>
+                            <p style="color: #ffd700; font-size: 0.8rem;">Discord-Manager</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="team-tier" style="margin-top: 3rem;">
+                    <h3 class="team-tier-title">team</h3>
+                    <div class="team-grid">
+                        <div class="member-card standard">
+                            <div class="member-image" data-emoji="👤">
+                                <img src="Kiwi.png" alt="Kiwi" onerror="this.style.display='none'; this.parentElement.classList.remove('has-img');">
+                            </div>
+                            <h3>Kiwi</h3>
+                        </div>
+                        <div class="member-card standard">
+                            <div class="member-image" data-emoji="👤">
+                                <img src="Charly.png" alt="Charly" onerror="this.style.display='none'; this.parentElement.classList.remove('has-img');">
+                            </div>
+                            <h3>Charly</h3>
+                        </div>
+                        <div class="member-card standard">
+                            <div class="member-image" data-emoji="👤">
+                                <img src="Blacki.png" alt="Orlando" onerror="this.style.display='none'; this.parentElement.classList.remove('has-img');">
+                            </div>
+                            <h3>Orlando</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PARTNERS VIEW -->
+        <div id="partners" class="view">
+            <div class="page-header" style="text-align: center; margin-bottom: 3rem;">
+                <h2>Nachbarwehren & Partner</h2>
+                <p style="color: #aaa;">Zusammenarbeit über die Gemeindegrenzen hinaus.</p>
+            </div>
+            
+            <div class="grid-container">
+                <div class="card">
+                    <div class="partner-logo-box" data-emoji="🤝"><img src="City Rp.png" alt="City RP Logo"></div>
+                    <h3>City RP</h3>
+                    <p>Ein starker Partner im Bereich Notruf Hamburg RP.</p>
+                    <div class="partner-actions">
+                        <a href="https://discord.gg/Vzde3CVkKT" target="_blank" class="btn-partner btn-partner-discord">Discord</a>
+                        <a href="https://city-rp.netlify.app/" target="_blank" class="btn-partner btn-partner-web">Webseite</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="partner-logo-box" data-emoji="🔥"><img src="Leer" alt="Leer"></div>
+                    <h3>Leer</h3>
+                    <p>Bio.</p>
+                    <div class="partner-actions">
+                        <a href="Link" target="_blank" class="btn-partner btn-partner-discord">Discord</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="partner-logo-box" data-emoji="🎮"><img src="Leer" alt="Leer"></div>
+                    <h3>Leer</h3>
+                    <p>Bio.</p>
+                    <div class="partner-actions">
+                        <a href="Link" target="_blank" class="btn-partner btn-partner-discord">Discord</a>
+                        <a href="Link" target="_blank" class="btn-partner btn-partner-web">Webseite</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SOCIAL MEDIA VIEW -->
+        <div id="social" class="view">
+            <div class="page-header" style="text-align: center; margin-bottom: 3rem;">
+                <h2>Social Media</h2>
+                <p style="color: #aaa;">Immer auf dem Laufenden bleiben.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card"><h3>WhatsApp</h3><p>Info-Kanal beitreten.</p><a href="#" class="btn-neon" style="margin-top: auto;">Beitreten</a></div>
+                <div class="card"><h3>TikTok</h3><p>Einsatzberichte als Clip.</p><a href="#" class="btn-neon" style="margin-top: auto;">Folgen</a></div>
+                <div class="card"><h3>Instagram</h3><p>Fotos aus dem Dienstalltag.</p><a href="#" class="btn-neon" style="margin-top: auto;">Folgen</a></div>
+            </div>
+        </div>
+
+        <!-- SUPPORT VIEW -->
+        <div id="support" class="view">
+            <div class="page-header" style="text-align: center; margin-bottom: 3rem;">
+                <h2>Support</h2>
+                <p style="color: #aaa;">Die Leitstelle hilft dir bei Fragen.</p>
+            </div>
+            <div class="rule-link-card" style="border-color: var(--emergency-red);">
+                <h3>Ticket-Zentrale</h3>
+                <p style="margin-bottom: 1.5rem;">Melde dein Anliegen über unser Discord-Ticket-System.</p>
+                <a href="https://discord.com/channels/1422261406631202959/1425517633767477268" target="_blank" class="btn-neon">Ticket Eröffnen</a>
+            </div>
+        </div>
+
+        <footer>
+            <p>Feuerwehr VG Lornheim</p>
+            <p>Wehrleitung: Yannis | Webseiten-Leitung: Lloyd</p>
+        </footer>
+    </div>
+
+    <script>
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            const target = document.getElementById(viewId);
+            if (target) {
+                target.classList.add('active');
+            }
+            window.scrollTo(0,0);
+        }
+
+        function checkImages() {
+            document.querySelectorAll('.member-image img, .main-logo-box img, .partner-logo-box img').forEach(img => {
+                const parent = img.parentElement;
+                
+                img.onload = function() { 
+                    if (this.naturalWidth > 0) {
+                        parent.classList.add('has-img');
+                        this.style.display = 'block';
+                    }
+                };
+                
+                img.onerror = function() {
+                    parent.classList.remove('has-img');
+                    this.style.display = 'none';
+                };
+
+                if (img.complete && img.naturalWidth > 0) {
+                    parent.classList.add('has-img');
+                } else if (img.complete && img.naturalWidth === 0) {
+                    img.style.display = 'none';
+                    parent.classList.remove('has-img');
+                }
+            });
+        }
+        
+        window.onload = checkImages;
+        setInterval(checkImages, 2000);
+
+        const canvas = document.getElementById('neonRain');
+        const ctx = canvas.getContext('2d');
+        let canvasW, canvasH, particles = [];
+
+        function initCanvas() {
+            canvasW = window.innerWidth;
+            canvasH = window.innerHeight;
+            canvas.width = canvasW;
+            canvas.height = canvasH;
+            particles = [];
+            for (let i = 0; i < 120; i++) particles.push(new Particle());
+        }
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvasW;
+                this.y = Math.random() * canvasH;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.speedY = Math.random() * 1.5 + 0.5;
+                this.color = Math.random() > 0.7 ? '#ff3131' : '#00f2ff';
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                if (this.y > canvasH) this.reset();
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvasW, canvasH);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', initCanvas);
+        initCanvas();
+        animate();
+    </script>
+</body>
+</html>
